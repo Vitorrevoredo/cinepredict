@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Laboratório de Previsões — CinePredict{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="kicker">Inferência Pré-Lançamento em Tempo Real</div>
+    <h1>Laboratório de Previsões</h1>
+    <p>
+      Informe características disponíveis antes da estreia para obter classificações reais dos quatro
+      modelos treinados e comparar cenários de produção.
+    </p>
+  </div>
+</div>
+
+<section class="editorial-card" style="margin-bottom: 1.5rem;">
+  <div class="kicker">Referências da Base Real</div>
+  <p style="margin: 0 0 0.75rem; font-size: 0.92rem; color: var(--ink-muted);">
+    Carregue um filme histórico do TMDB 5000 no formulário (para teste comparativo) e observe o resultado
+    previsto pelos modelos em relação ao desempenho real observado:
+  </p>
+  <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+    {% for ex in examples %}
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm example-btn"
+        data-example='{{ ex | tojson }}'
+      >
+        {{ ex.title }} ({{ ex.release_year }}) — {{ ex.actual_label }} (ROI {{ ex.roi }}x)
+      </button>
+    {% endfor %}
+  </div>
+  <div id="exampleBanner" class="alert-box" style="display:none; margin-top: 0.9rem; margin-bottom: 0;"></div>
+</section>
+
+<div class="grid-2" style="grid-template-columns: 1.05fr 1.25fr; align-items: start;">
+  <section class="editorial-card">
+    <h2>Ficha Técnica de Entrada</h2>
+    <p class="field-hint" style="margin-bottom: 1rem;">
+      Nenhum dado posterior ao lançamento (receita, votos ou popularidade) é utilizado.
+    </p>
+
+    <div id="formErrors" class="alert-box error" style="display:none;"></div>
+
+    <form id="predictForm" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="budget">Orçamento de produção (USD)</label>
+          <input type="number" id="budget" name="budget" min="1000" max="1000000000" step="10000" placeholder="Ex.: 45000000" required>
+          <span class="field-hint">Entre US$ 1.000 e US$ 1.000.000.000</span>
+        </div>
+
+        <div class="form-group">
+          <label for="primary_genre">Gênero principal</label>
+          <select id="primary_genre" name="primary_genre" required>
+            <option value="">Selecione...</option>
+            {% for g in profile.genres %}
+              <option value="{{ g }}">{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="runtime">Duração (minutos)</label>
+          <input type="number" id="runtime" name="runtime" min="20" max="400" step="1" placeholder="Ex.: 118" required>
+        </div>
+
+        <div class="form-group">
+          <label for="original_language">Idioma original</label>
+          <select id="original_language" name="original_language" required>
+            <option value="">Selecione...</option>
+            {% for lang in profile.languages %}
+              <option value="{{ lang }}" {% if lang == 'en' %}selected{% endif %}>{{ lang }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="production_country">País de produção principal</label>
+          <select id="production_country" name="production_country" required>
+            <option value="">Selecione...</option>
+            {% for ctry in profile.countries %}
+              <option value="{{ ctry }}" {% if ctry == 'United States of America' %}selected{% endif %}>{{ ctry }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="release_month">Mês de lançamento</label>
+          <select id="release_month" name="release_month" required>
+            <option value="">Selecione...</option>
+            {% for m_num, m_name in months.items() %}
+              <option value="{{ m_num }}">{{ m_num }} — {{ m_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="release_year">Ano de lançamento</label>
+          <input type="number" id="release_year" name="release_year" min="1915" max="2035" step="1" placeholder="Ex.: 2014" required>
+        </div>
+
+        <div class="form-group">
+          <label for="model_select">Algoritmo</label>
+          <select id="model_select" name="model">
+            <option value="compare" selected>Comparar os 4 algoritmos</option>
+            <option value="knn">KNN (K-Nearest Neighbors)</option>
+            <option value="decision_tree">Árvore de Decisão</option>
+            <option value="naive_bayes">Naive Bayes (GaussianNB)</option>
+            <option value="svm">SVM — Kernel RBF (Extra)</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <details>
+            <summary style="cursor:pointer; font-size:0.88rem; font-weight:600; color: var(--olive-dark);">
+              Parâmetros pré-lançamento complementares (opcional — padrão nas medianas da base)
+            </summary>
+            <div class="form-grid" style="margin-top:0.85rem;">
+              <div class="form-group">
+                <label for="genre_count">Quantidade de gêneros</label>
+                <input type="number" id="genre_count" name="genre_count" min="1" max="10" value="{{ profile.defaults.genre_count }}">
+              </div>
+              <div class="form-group">
+                <label for="cast_count">Tamanho do elenco</label>
+                <input type="number" id="cast_count" name="cast_count" min="1" max="300" value="{{ profile.defaults.cast_count }}">
+              </div>
+              <div class="form-group">
+                <label for="crew_count">Tamanho da equipe técnica</label>
+                <input type="number" id="crew_count" name="crew_count" min="1" max="500" value="{{ profile.defaults.crew_count }}">
+              </div>
+              <div class="form-group">
+                <label for="production_company_count">Quantidade de produtoras</label>
+                <input type="number" id="production_company_count" name="production_company_count" min="1" max="30" value="{{ profile.defaults.production_company_count }}">
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="form-group full" style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:0.5rem;">
+          <button type="submit" class="btn btn-primary" id="submitPredictBtn">Classificar filme</button>
+          <button type="button" class="btn btn-secondary" id="clearFormBtn">Limpar campos</button>
+          <button type="button" class="btn btn-secondary" id="pinScenarioBtn" disabled>Fixar resultado como Cenário A</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section aria-live="polite">
+    <div id="predictionPlaceholder" class="editorial-card">
+      <div class="kicker">Aguardando Parâmetros</div>
+      <h3>Resultado da Análise</h3>
+      <p style="color: var(--ink-muted);">
+        Preencha a ficha técnica ao lado ou selecione um exemplo histórico real para executar a
+        classificação no backend Flask utilizando os pipelines treinados.
+      </p>
+      <p class="field-hint">
+        Referência de desempenho: o melhor modelo na avaliação de teste foi
+        <strong>{{ best_model.best_model_name }}</strong>
+        (F1-Macro {{ "%.3f"|format(best_model.metrics.f1_macro) }}, ROC-AUC {{ "%.3f"|format(best_model.metrics.roc_auc) }}).
+      </p>
+    </div>
+
+    <div id="predictionOutput" style="display:none;">
+      <div id="consensusBox" class="alert-box"></div>
+      <div id="predictionCards" class="grid-2" style="gap: 1rem;"></div>
+
+      <div class="editorial-card" style="margin-top: 1.25rem;" id="profileComparisonCard">
+        <div class="kicker">Perfil de Produção</div>
+        <h3>Comparação com Padrões Observados na Base</h3>
+        <div class="table-wrap" style="margin-top:0.75rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Atributo</th>
+                <th>Valor informado</th>
+                <th>Referência histórica</th>
+                <th>Enquadramento</th>
+              </tr>
+            </thead>
+            <tbody id="profileTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="editorial-card" style="margin-top: 1.25rem; display:none;" id="scenarioComparisonCard">
+        <div class="kicker">Comparação de Cenários</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+          <h3 style="margin:0;">Cenário A (Base) vs. Cenário B (Atual)</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="clearScenarioBtn">Limpar Cenário A</button>
+        </div>
+        <p id="scenarioDiffNote" class="field-hint" style="margin:0.5rem 0 0.75rem;"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Algoritmo</th>
+                <th>Cenário A</th>
+                <th>Cenário B</th>
+                <th>Variação na prob. de sucesso</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

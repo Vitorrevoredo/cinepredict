@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}CinePredict — O que faz um filme alcançar o sucesso?{% endblock %}
+
+{% block content %}
+<section class="hero-editorial">
+  <div>
+    <div class="kicker">Dossiê de Aprendizagem de Máquina Aplicada ao Cinema</div>
+    <h1>O que faz um filme alcançar o sucesso?</h1>
+    <p class="lead">
+      O <strong>CinePredict</strong> investiga quais características disponíveis antes da estreia —
+      orçamento de produção, gênero, duração, idioma, país, calendário de lançamento e porte de equipe —
+      ajudam a distinguir produções de <em>sucesso comercial</em> daquelas com <em>baixo retorno comercial</em>
+      no catálogo histórico do TMDB 5000.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('laboratorio') }}" class="btn btn-primary">Abrir Laboratório de Previsões</a>
+      <a href="{{ url_for('arquivo') }}" class="btn btn-secondary">Consultar Arquivo Cinematográfico</a>
+      <a href="{{ url_for('pesquisa') }}" class="btn btn-secondary">Ver Sala de Pesquisa</a>
+    </div>
+  </div>
+
+  <aside class="editorial-aside">
+    <div class="aside-title">Ficha Metodológica da Base</div>
+    <div class="stat-list">
+      <div class="stat-row">
+        <span>Fonte dos dados</span>
+        <strong>TMDB 5000 (Kaggle)</strong>
+      </div>
+      <div class="stat-row">
+        <span>Registros brutos analisados</span>
+        <strong>{{ eda.audit.initial_movies_rows }} filmes</strong>
+      </div>
+      <div class="stat-row">
+        <span>Amostras válidas após limpeza</span>
+        <strong>{{ eda.audit.final_rows }} filmes</strong>
+      </div>
+      <div class="stat-row">
+        <span>Critério da variável-alvo</span>
+        <strong>ROI &ge; {{ eda.audit.roi_threshold }}x</strong>
+      </div>
+      <div class="stat-row">
+        <span>Divisão estratificada</span>
+        <strong>{{ metrics.split_info.train_size }} treino / {{ metrics.split_info.test_size }} teste</strong>
+      </div>
+      <div class="stat-row">
+        <span>Melhor modelo (critério científico)</span>
+        <strong>{{ metrics.best_model.best_model_name }}</strong>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<section class="kpi-strip" aria-label="Indicadores reais do projeto">
+  <div class="kpi-cell">
+    <div class="kpi-label">Filmes no estudo</div>
+    <div class="kpi-value">{{ eda.audit.final_rows }}</div>
+    <div class="kpi-note">{{ eda.audit.total_removed_rows }} removidos por orçamento/receita ausentes ou inválidos</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Taxa de sucesso histórica</div>
+    <div class="kpi-value">{{ eda.class_distribution['Sucesso comercial'].percentage }}%</div>
+    <div class="kpi-note">{{ eda.class_distribution['Sucesso comercial'].count }} filmes com ROI &ge; 2,0x</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Melhor F1-Macro (Teste)</div>
+    <div class="kpi-value">{{ "%.3f"|format(metrics.best_model.metrics.f1_macro) }}</div>
+    <div class="kpi-note">{{ metrics.best_model.best_model_name }}</div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-label">Melhor ROC-AUC (Teste)</div>
+    <div class="kpi-value">{{ "%.3f"|format(metrics.best_model.metrics.roc_auc) }}</div>
+    <div class="kpi-note">Avaliação no conjunto de 20% isolado</div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <div>
+      <div class="kicker">Enquadramento Científico</div>
+      <h2>Problema de Classificação e Prevenção de Data Leakage</h2>
+    </div>
+  </div>
+  <div class="grid-2">
+    <article class="editorial-card">
+      <h3>Variável-alvo: ROI simplificado</h3>
+      <p>
+        Cada produção válida recebe um indicador de retorno bruto definido por
+        <strong>ROI simplificado = Receita / Orçamento</strong>. Filmes com índice maior ou igual a
+        <strong>2,0</strong> compõem a classe <em>Sucesso comercial</em>; os demais integram
+        <em>Baixo retorno comercial</em>.
+      </p>
+      <p class="field-hint">
+        Nota: trata-se de razão bruta entre bilheteria e orçamento de produção, não de lucro líquido
+        (custos de marketing, distribuição e participação de exibidores não constam na base).
+      </p>
+    </article>
+    <article class="editorial-card">
+      <h3>Disciplina estrita pré-lançamento</h3>
+      <p>
+        Para responder de forma honesta ao que pode ser estimado antes da estreia, variáveis posteriores
+        ao lançamento — como receita, o próprio ROI, popularidade acumulada, nota média e contagem de votos —
+        são <strong>excluídas</strong> das entradas dos quatro modelos.
+      </p>
+      <p class="field-hint">
+        Todos os transformadores (<code>SimpleImputer</code>, <code>StandardScaler</code> e
+        <code>OneHotEncoder</code>) são ajustados exclusivamente nos 80% de treinamento.
+      </p>
+    </article>
+  </div>
+</section>
+
+<hr class="section-rule">
+
+<section>
+  <div class="section-header">
+    <div>
+      <div class="kicker">Modelos Avaliados</div>
+      <h2>Quatro Abordagens Comparadas na Mesma Divisão</h2>
+    </div>
+    <p>Mesmo conjunto de treino (80%) e teste (20%), com <code>random_state=42</code>.</p>
+  </div>
+  <div class="grid-4">
+    {% for key in ['knn', 'decision_tree', 'naive_bayes', 'svm'] %}
+      {% set m = metrics.models[key] %}
+      <article class="editorial-card {% if key == metrics.best_model.best_model_key %}highlight-olive{% endif %}">
+        <div class="kicker">
+          {% if m.is_extra %}Algoritmo Adicional{% else %}Algoritmo da Disciplina{% endif %}
+        </div>
+        <h3>{{ m.short_name }}</h3>
+        <p style="font-size:0.9rem; color: var(--ink-muted);">
+          {% if key == 'knn' %}
+            Classificação por vizinhança no espaço padronizado (K e distância via validação cruzada).
+          {% elif key == 'decision_tree' %}
+            Regras hierárquicas por entropia e ganho de informação com controle de profundidade.
+          {% elif key == 'naive_bayes' %}
+            Modelo probabilístico Bayesiano (<code>GaussianNB</code>) com priors da base de treino.
+          {% else %}
+            Support Vector Machine com kernel RBF e fronteira não linear de margem máxima.
+          {% endif %}
+        </p>
+        <div class="stat-list" style="margin-top:0.8rem;">
+          <div class="stat-row">
+            <span>Acurácia</span>
+            <strong>{{ "%.1f"|format(m.metrics.accuracy * 100) }}%</strong>
+          </div>
+          <div class="stat-row">
+            <span>F1-Macro</span>
+            <strong>{{ "%.3f"|format(m.metrics.f1_macro) }}</strong>
+          </div>
+          <div class="stat-row">
+            <span>ROC-AUC</span>
+            <strong>{{ "%.3f"|format(m.metrics.roc_auc) }}</strong>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

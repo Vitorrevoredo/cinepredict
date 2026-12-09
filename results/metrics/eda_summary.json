@@ -1,0 +1,1177 @@
+{
+  "audit": {
+    "initial_movies_rows": 4803,
+    "initial_credits_rows": 4803,
+    "raw_columns_count": 20,
+    "raw_dtypes": {
+      "budget": "int64",
+      "genres": "str",
+      "homepage": "str",
+      "id": "int64",
+      "keywords": "str",
+      "original_language": "str",
+      "original_title": "str",
+      "overview": "str",
+      "popularity": "float64",
+      "production_companies": "str",
+      "production_countries": "str",
+      "release_date": "str",
+      "revenue": "int64",
+      "runtime": "float64",
+      "spoken_languages": "str",
+      "status": "str",
+      "tagline": "str",
+      "title": "str",
+      "vote_average": "float64",
+      "vote_count": "int64"
+    },
+    "raw_nulls": {
+      "budget": 0,
+      "genres": 0,
+      "homepage": 3091,
+      "id": 0,
+      "keywords": 0,
+      "original_language": 0,
+      "original_title": 0,
+      "overview": 3,
+      "popularity": 0,
+      "production_companies": 0,
+      "production_countries": 0,
+      "release_date": 1,
+      "revenue": 0,
+      "runtime": 2,
+      "spoken_languages": 0,
+      "status": 0,
+      "tagline": 844,
+      "title": 0,
+      "vote_average": 0,
+      "vote_count": 0
+    },
+    "raw_duplicates_id": 0,
+    "raw_duplicates_credits": 0,
+    "zero_budget_count": 1037,
+    "zero_revenue_count": 1427,
+    "missing_budget_or_revenue": 0,
+    "symbolic_low_values_removed": 18,
+    "min_valid_budget_rule": 1000.0,
+    "min_valid_revenue_rule": 1000.0,
+    "rows_after_financial_filter": 3211,
+    "invalid_release_date_removed": 0,
+    "invalid_runtime_removed": 0,
+    "duplicate_title_year_removed": 0,
+    "missing_genre_after_clean": 1,
+    "final_rows": 3211,
+    "total_removed_rows": 1592,
+    "roi_threshold": 2.0
+  },
+  "n_model_features_raw": 12,
+  "numeric_features": [
+    "budget",
+    "budget_log",
+    "runtime",
+    "release_month",
+    "release_year",
+    "genre_count",
+    "cast_count",
+    "crew_count",
+    "production_company_count"
+  ],
+  "categorical_features": [
+    "primary_genre",
+    "original_language",
+    "production_country"
+  ],
+  "class_distribution": {
+    "Baixo retorno comercial": {
+      "count": 1408,
+      "percentage": 43.85
+    },
+    "Sucesso comercial": {
+      "count": 1803,
+      "percentage": 56.15
+    }
+  },
+  "descriptive_stats": {
+    "budget": {
+      "label": "Orçamento (USD)",
+      "count": 3211,
+      "mean": 40863033.811,
+      "std": 44430468.4334,
+      "min": 7000.0,
+      "q25": 11000000.0,
+      "median": 25000000.0,
+      "q75": 55000000.0,
+      "max": 380000000.0
+    },
+    "budget_log": {
+      "label": "Log(Orçamento)",
+      "count": 3211,
+      "mean": 16.8576,
+      "std": 1.4055,
+      "min": 8.8538,
+      "q25": 16.2134,
+      "median": 17.0344,
+      "q75": 17.8228,
+      "max": 19.7557
+    },
+    "runtime": {
+      "label": "Duração (min)",
+      "count": 3211,
+      "mean": 110.796,
+      "std": 20.9507,
+      "min": 41.0,
+      "q25": 96.0,
+      "median": 107.0,
+      "q75": 121.0,
+      "max": 338.0
+    },
+    "release_month": {
+      "label": "Mês de lançamento",
+      "count": 3211,
+      "mean": 6.9822,
+      "std": 3.3655,
+      "min": 1.0,
+      "q25": 4.0,
+      "median": 7.0,
+      "q75": 10.0,
+      "max": 12.0
+    },
+    "release_year": {
+      "label": "Ano de lançamento",
+      "count": 3211,
+      "mean": 2001.7253,
+      "std": 13.1962,
+      "min": 1916.0,
+      "q25": 1998.0,
+      "median": 2005.0,
+      "q75": 2010.0,
+      "max": 2016.0
+    },
+    "genre_count": {
+      "label": "Qtd. de gêneros",
+      "count": 3211,
+      "mean": 2.6506,
+      "std": 1.1202,
+      "min": 0.0,
+      "q25": 2.0,
+      "median": 3.0,
+      "q75": 3.0,
+      "max": 7.0
+    },
+    "cast_count": {
+      "label": "Tamanho do elenco",
+      "count": 3211,
+      "mean": 26.0981,
+      "std": 21.5132,
+      "min": 0.0,
+      "q25": 14.0,
+      "median": 19.0,
+      "q75": 30.0,
+      "max": 224.0
+    },
+    "crew_count": {
+      "label": "Tamanho da equipe",
+      "count": 3211,
+      "mean": 34.0676,
+      "std": 35.1564,
+      "min": 0.0,
+      "q25": 12.0,
+      "median": 20.0,
+      "q75": 44.0,
+      "max": 435.0
+    },
+    "production_company_count": {
+      "label": "Qtd. de produtoras",
+      "count": 3211,
+      "mean": 3.204,
+      "std": 2.1684,
+      "min": 0.0,
+      "q25": 2.0,
+      "median": 3.0,
+      "q75": 4.0,
+      "max": 26.0
+    },
+    "revenue": {
+      "label": "Receita (USD — apenas alvo)",
+      "count": 3211,
+      "mean": 121916489.0922,
+      "std": 186606361.2199,
+      "min": 3330.0,
+      "q25": 17299066.5,
+      "median": 55987321.0,
+      "q75": 147315729.0,
+      "max": 2787965087.0
+    },
+    "roi": {
+      "label": "ROI simplificado (Receita/Orçamento)",
+      "count": 3211,
+      "mean": 11.141,
+      "std": 240.0693,
+      "min": 0.0003,
+      "q25": 1.0303,
+      "median": 2.3035,
+      "q75": 4.4209,
+      "max": 12890.3867
+    }
+  },
+  "genre_performance": [
+    {
+      "genre": "Drama",
+      "count": 741,
+      "success_rate_pct": 53.04,
+      "median_budget_m": 18.0,
+      "median_revenue_m": 34.42,
+      "median_roi": 2.16
+    },
+    {
+      "genre": "Comedy",
+      "count": 630,
+      "success_rate_pct": 57.62,
+      "median_budget_m": 20.0,
+      "median_revenue_m": 47.15,
+      "median_roi": 2.47
+    },
+    {
+      "genre": "Action",
+      "count": 588,
+      "success_rate_pct": 49.66,
+      "median_budget_m": 44.0,
+      "median_revenue_m": 72.74,
+      "median_roi": 1.98
+    },
+    {
+      "genre": "Adventure",
+      "count": 287,
+      "success_rate_pct": 60.63,
+      "median_budget_m": 60.0,
+      "median_revenue_m": 141.2,
+      "median_roi": 2.65
+    },
+    {
+      "genre": "Horror",
+      "count": 196,
+      "success_rate_pct": 77.55,
+      "median_budget_m": 10.9,
+      "median_revenue_m": 44.24,
+      "median_roi": 3.72
+    },
+    {
+      "genre": "Crime",
+      "count": 141,
+      "success_rate_pct": 53.19,
+      "median_budget_m": 20.0,
+      "median_revenue_m": 39.41,
+      "median_roi": 2.13
+    },
+    {
+      "genre": "Thriller",
+      "count": 116,
+      "success_rate_pct": 56.03,
+      "median_budget_m": 27.0,
+      "median_revenue_m": 63.24,
+      "median_roi": 2.16
+    },
+    {
+      "genre": "Animation",
+      "count": 99,
+      "success_rate_pct": 61.62,
+      "median_budget_m": 76.0,
+      "median_revenue_m": 245.72,
+      "median_roi": 2.64
+    },
+    {
+      "genre": "Fantasy",
+      "count": 92,
+      "success_rate_pct": 58.7,
+      "median_budget_m": 50.0,
+      "median_revenue_m": 126.04,
+      "median_roi": 2.34
+    },
+    {
+      "genre": "Science Fiction",
+      "count": 79,
+      "success_rate_pct": 59.49,
+      "median_budget_m": 35.0,
+      "median_revenue_m": 96.09,
+      "median_roi": 2.84
+    },
+    {
+      "genre": "Romance",
+      "count": 69,
+      "success_rate_pct": 53.62,
+      "median_budget_m": 23.0,
+      "median_revenue_m": 62.55,
+      "median_roi": 2.54
+    },
+    {
+      "genre": "Family",
+      "count": 38,
+      "success_rate_pct": 55.26,
+      "median_budget_m": 47.5,
+      "median_revenue_m": 95.27,
+      "median_roi": 2.82
+    },
+    {
+      "genre": "Documentary",
+      "count": 29,
+      "success_rate_pct": 55.17,
+      "median_budget_m": 2.5,
+      "median_revenue_m": 7.83,
+      "median_roi": 2.73
+    },
+    {
+      "genre": "Mystery",
+      "count": 26,
+      "success_rate_pct": 57.69,
+      "median_budget_m": 22.5,
+      "median_revenue_m": 48.29,
+      "median_roi": 2.62
+    },
+    {
+      "genre": "Western",
+      "count": 22,
+      "success_rate_pct": 63.64,
+      "median_budget_m": 5.25,
+      "median_revenue_m": 15.1,
+      "median_roi": 2.93
+    },
+    {
+      "genre": "Music",
+      "count": 20,
+      "success_rate_pct": 45.0,
+      "median_budget_m": 19.0,
+      "median_revenue_m": 24.33,
+      "median_roi": 1.64
+    },
+    {
+      "genre": "War",
+      "count": 18,
+      "success_rate_pct": 22.22,
+      "median_budget_m": 35.0,
+      "median_revenue_m": 28.36,
+      "median_roi": 1.01
+    },
+    {
+      "genre": "History",
+      "count": 18,
+      "success_rate_pct": 61.11,
+      "median_budget_m": 20.0,
+      "median_revenue_m": 44.55,
+      "median_roi": 2.7
+    },
+    {
+      "genre": "Foreign",
+      "count": 1,
+      "success_rate_pct": 0.0,
+      "median_budget_m": 0.23,
+      "median_revenue_m": 0.11,
+      "median_roi": 0.49
+    },
+    {
+      "genre": "Sem gênero",
+      "count": 1,
+      "success_rate_pct": 0.0,
+      "median_budget_m": 2.0,
+      "median_revenue_m": 1.67,
+      "median_roi": 0.84
+    }
+  ],
+  "yearly_summary": [
+    {
+      "year": 1916,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 0.39,
+      "median_revenue_m": 8.39
+    },
+    {
+      "year": 1925,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 0.24,
+      "median_revenue_m": 22.0
+    },
+    {
+      "year": 1927,
+      "count": 1,
+      "success_rate_pct": 0.0,
+      "median_budget_m": 92.62,
+      "median_revenue_m": 0.65
+    },
+    {
+      "year": 1929,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 0.38,
+      "median_revenue_m": 4.36
+    },
+    {
+      "year": 1930,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 3.95,
+      "median_revenue_m": 8.0
+    },
+    {
+      "year": 1933,
+      "count": 2,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 0.32,
+      "median_revenue_m": 2.24
+    },
+    {
+      "year": 1934,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 0.33,
+      "median_revenue_m": 4.5
+    },
+    {
+      "year": 1935,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 0.61,
+      "median_revenue_m": 3.2
+    },
+    {
+      "year": 1936,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.2,
+      "median_revenue_m": 2.74
+    },
+    {
+      "year": 1937,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.49,
+      "median_revenue_m": 184.93
+    },
+    {
+      "year": 1938,
+      "count": 2,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.82,
+      "median_revenue_m": 5.72
+    },
+    {
+      "year": 1939,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.78,
+      "median_revenue_m": 33.75
+    },
+    {
+      "year": 1940,
+      "count": 4,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.14,
+      "median_revenue_m": 46.25
+    },
+    {
+      "year": 1941,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.25,
+      "median_revenue_m": 6.0
+    },
+    {
+      "year": 1942,
+      "count": 2,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 0.87,
+      "median_revenue_m": 138.95
+    },
+    {
+      "year": 1944,
+      "count": 2,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.49,
+      "median_revenue_m": 6.13
+    },
+    {
+      "year": 1945,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.5,
+      "median_revenue_m": 9.13
+    },
+    {
+      "year": 1946,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 3.18,
+      "median_revenue_m": 20.4
+    },
+    {
+      "year": 1947,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.0,
+      "median_revenue_m": 7.8
+    },
+    {
+      "year": 1948,
+      "count": 2,
+      "success_rate_pct": 50.0,
+      "median_budget_m": 3.35,
+      "median_revenue_m": 5.98
+    },
+    {
+      "year": 1949,
+      "count": 2,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.3,
+      "median_revenue_m": 6.6
+    },
+    {
+      "year": 1950,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 3.77,
+      "median_revenue_m": 8.0
+    },
+    {
+      "year": 1951,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.3,
+      "median_revenue_m": 11.0
+    },
+    {
+      "year": 1952,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.54,
+      "median_revenue_m": 8.0
+    },
+    {
+      "year": 1953,
+      "count": 4,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.45,
+      "median_revenue_m": 19.5
+    },
+    {
+      "year": 1954,
+      "count": 4,
+      "success_rate_pct": 75.0,
+      "median_budget_m": 3.5,
+      "median_revenue_m": 12.3
+    },
+    {
+      "year": 1955,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.2,
+      "median_revenue_m": 7.0
+    },
+    {
+      "year": 1956,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 4.0,
+      "median_revenue_m": 10.4
+    },
+    {
+      "year": 1957,
+      "count": 2,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 1.68,
+      "median_revenue_m": 17.15
+    },
+    {
+      "year": 1958,
+      "count": 1,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 3.0,
+      "median_revenue_m": 17.57
+    },
+    {
+      "year": 1959,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 3.5,
+      "median_revenue_m": 12.8
+    },
+    {
+      "year": 1960,
+      "count": 3,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 3.0,
+      "median_revenue_m": 25.0
+    },
+    {
+      "year": 1961,
+      "count": 5,
+      "success_rate_pct": 80.0,
+      "median_budget_m": 3.0,
+      "median_revenue_m": 8.2
+    },
+    {
+      "year": 1962,
+      "count": 6,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.6,
+      "median_revenue_m": 31.61
+    },
+    {
+      "year": 1963,
+      "count": 8,
+      "success_rate_pct": 87.5,
+      "median_budget_m": 3.34,
+      "median_revenue_m": 24.67
+    },
+    {
+      "year": 1964,
+      "count": 8,
+      "success_rate_pct": 75.0,
+      "median_budget_m": 4.15,
+      "median_revenue_m": 13.4
+    },
+    {
+      "year": 1965,
+      "count": 5,
+      "success_rate_pct": 60.0,
+      "median_budget_m": 8.2,
+      "median_revenue_m": 111.86
+    },
+    {
+      "year": 1966,
+      "count": 4,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 3.25,
+      "median_revenue_m": 12.5
+    },
+    {
+      "year": 1967,
+      "count": 3,
+      "success_rate_pct": 66.67,
+      "median_budget_m": 3.5,
+      "median_revenue_m": 13.01
+    },
+    {
+      "year": 1968,
+      "count": 9,
+      "success_rate_pct": 55.56,
+      "median_budget_m": 3.2,
+      "median_revenue_m": 6.8
+    },
+    {
+      "year": 1969,
+      "count": 8,
+      "success_rate_pct": 62.5,
+      "median_budget_m": 6.12,
+      "median_revenue_m": 29.34
+    },
+    {
+      "year": 1970,
+      "count": 9,
+      "success_rate_pct": 44.44,
+      "median_budget_m": 11.0,
+      "median_revenue_m": 24.91
+    },
+    {
+      "year": 1971,
+      "count": 8,
+      "success_rate_pct": 75.0,
+      "median_budget_m": 2.75,
+      "median_revenue_m": 13.79
+    },
+    {
+      "year": 1972,
+      "count": 5,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.0,
+      "median_revenue_m": 12.6
+    },
+    {
+      "year": 1973,
+      "count": 9,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 4.64,
+      "median_revenue_m": 18.34
+    },
+    {
+      "year": 1974,
+      "count": 6,
+      "success_rate_pct": 100.0,
+      "median_budget_m": 2.7,
+      "median_revenue_m": 66.91
+    },
+    {
+      "year": 1975,
+      "count": 6,
+      "success_rate_pct": 83.33,
+      "median_budget_m": 4.0,
+      "median_revenue_m": 30.92
+    },
+    {
+      "year": 1976,
+      "count": 7,
+      "success_rate_pct": 85.71,
+      "median_budget_m": 2.8,
+      "median_revenue_m": 28.26
+    },
+    {
+      "year": 1977,
+      "count": 11,
+      "success_rate_pct": 81.82,
+      "median_budget_m": 14.0,
+      "median_revenue_m": 31.06
+    },
+    {
+      "year": 1978,
+      "count": 8,
+      "success_rate_pct": 75.0,
+      "median_budget_m": 10.5,
+      "median_revenue_m": 105.5
+    },
+    {
+      "year": 1979,
+      "count": 11,
+      "success_rate_pct": 81.82,
+      "median_budget_m": 12.0,
+      "median_revenue_m": 54.0
+    },
+    {
+      "year": 1980,
+      "count": 16,
+      "success_rate_pct": 68.75,
+      "median_budget_m": 12.5,
+      "median_revenue_m": 35.87
+    },
+    {
+      "year": 1981,
+      "count": 24,
+      "success_rate_pct": 62.5,
+      "median_budget_m": 11.5,
+      "median_revenue_m": 27.0
+    },
+    {
+      "year": 1982,
+      "count": 17,
+      "success_rate_pct": 82.35,
+      "median_budget_m": 15.0,
+      "median_revenue_m": 69.7
+    },
+    {
+      "year": 1983,
+      "count": 18,
+      "success_rate_pct": 72.22,
+      "median_budget_m": 13.5,
+      "median_revenue_m": 47.55
+    },
+    {
+      "year": 1984,
+      "count": 24,
+      "success_rate_pct": 66.67,
+      "median_budget_m": 10.5,
+      "median_revenue_m": 35.68
+    },
+    {
+      "year": 1985,
+      "count": 19,
+      "success_rate_pct": 78.95,
+      "median_budget_m": 12.0,
+      "median_revenue_m": 30.0
+    },
+    {
+      "year": 1986,
+      "count": 18,
+      "success_rate_pct": 55.56,
+      "median_budget_m": 15.5,
+      "median_revenue_m": 40.07
+    },
+    {
+      "year": 1987,
+      "count": 21,
+      "success_rate_pct": 61.9,
+      "median_budget_m": 16.0,
+      "median_revenue_m": 43.85
+    },
+    {
+      "year": 1988,
+      "count": 24,
+      "success_rate_pct": 70.83,
+      "median_budget_m": 9.75,
+      "median_revenue_m": 27.46
+    },
+    {
+      "year": 1989,
+      "count": 23,
+      "success_rate_pct": 82.61,
+      "median_budget_m": 16.0,
+      "median_revenue_m": 63.41
+    },
+    {
+      "year": 1990,
+      "count": 23,
+      "success_rate_pct": 73.91,
+      "median_budget_m": 26.0,
+      "median_revenue_m": 103.74
+    },
+    {
+      "year": 1991,
+      "count": 22,
+      "success_rate_pct": 68.18,
+      "median_budget_m": 24.5,
+      "median_revenue_m": 66.15
+    },
+    {
+      "year": 1992,
+      "count": 27,
+      "success_rate_pct": 74.07,
+      "median_budget_m": 28.0,
+      "median_revenue_m": 75.51
+    },
+    {
+      "year": 1993,
+      "count": 35,
+      "success_rate_pct": 48.57,
+      "median_budget_m": 19.0,
+      "median_revenue_m": 30.0
+    },
+    {
+      "year": 1994,
+      "count": 41,
+      "success_rate_pct": 60.98,
+      "median_budget_m": 26.0,
+      "median_revenue_m": 99.42
+    },
+    {
+      "year": 1995,
+      "count": 56,
+      "success_rate_pct": 58.93,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 37.4
+    },
+    {
+      "year": 1996,
+      "count": 64,
+      "success_rate_pct": 54.69,
+      "median_budget_m": 39.0,
+      "median_revenue_m": 52.78
+    },
+    {
+      "year": 1997,
+      "count": 76,
+      "success_rate_pct": 52.63,
+      "median_budget_m": 36.5,
+      "median_revenue_m": 62.39
+    },
+    {
+      "year": 1998,
+      "count": 87,
+      "success_rate_pct": 43.68,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 46.19
+    },
+    {
+      "year": 1999,
+      "count": 104,
+      "success_rate_pct": 42.31,
+      "median_budget_m": 31.0,
+      "median_revenue_m": 40.55
+    },
+    {
+      "year": 2000,
+      "count": 106,
+      "success_rate_pct": 48.11,
+      "median_budget_m": 34.5,
+      "median_revenue_m": 58.2
+    },
+    {
+      "year": 2001,
+      "count": 121,
+      "success_rate_pct": 44.63,
+      "median_budget_m": 35.0,
+      "median_revenue_m": 59.22
+    },
+    {
+      "year": 2002,
+      "count": 131,
+      "success_rate_pct": 49.62,
+      "median_budget_m": 35.0,
+      "median_revenue_m": 55.0
+    },
+    {
+      "year": 2003,
+      "count": 106,
+      "success_rate_pct": 58.49,
+      "median_budget_m": 35.5,
+      "median_revenue_m": 80.15
+    },
+    {
+      "year": 2004,
+      "count": 135,
+      "success_rate_pct": 51.85,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 65.07
+    },
+    {
+      "year": 2005,
+      "count": 143,
+      "success_rate_pct": 47.55,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 56.68
+    },
+    {
+      "year": 2006,
+      "count": 163,
+      "success_rate_pct": 47.24,
+      "median_budget_m": 25.0,
+      "median_revenue_m": 48.03
+    },
+    {
+      "year": 2007,
+      "count": 124,
+      "success_rate_pct": 52.42,
+      "median_budget_m": 25.0,
+      "median_revenue_m": 63.73
+    },
+    {
+      "year": 2008,
+      "count": 145,
+      "success_rate_pct": 52.41,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 63.8
+    },
+    {
+      "year": 2009,
+      "count": 153,
+      "success_rate_pct": 46.41,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 46.47
+    },
+    {
+      "year": 2010,
+      "count": 162,
+      "success_rate_pct": 46.91,
+      "median_budget_m": 25.0,
+      "median_revenue_m": 55.27
+    },
+    {
+      "year": 2011,
+      "count": 168,
+      "success_rate_pct": 57.14,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 64.2
+    },
+    {
+      "year": 2012,
+      "count": 137,
+      "success_rate_pct": 58.39,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 73.24
+    },
+    {
+      "year": 2013,
+      "count": 150,
+      "success_rate_pct": 62.0,
+      "median_budget_m": 30.0,
+      "median_revenue_m": 72.91
+    },
+    {
+      "year": 2014,
+      "count": 135,
+      "success_rate_pct": 66.67,
+      "median_budget_m": 28.0,
+      "median_revenue_m": 97.44
+    },
+    {
+      "year": 2015,
+      "count": 121,
+      "success_rate_pct": 57.02,
+      "median_budget_m": 35.0,
+      "median_revenue_m": 85.98
+    },
+    {
+      "year": 2016,
+      "count": 72,
+      "success_rate_pct": 62.5,
+      "median_budget_m": 33.25,
+      "median_revenue_m": 108.52
+    }
+  ],
+  "correlation_matrix": {
+    "budget": {
+      "budget": 1.0,
+      "budget_log": 0.7519,
+      "runtime": 0.2277,
+      "release_month": 0.018,
+      "release_year": 0.267,
+      "genre_count": 0.2608,
+      "cast_count": 0.2609,
+      "crew_count": 0.3848,
+      "production_company_count": 0.163
+    },
+    "budget_log": {
+      "budget": 0.7519,
+      "budget_log": 1.0,
+      "runtime": 0.2162,
+      "release_month": 0.0221,
+      "release_year": 0.3608,
+      "genre_count": 0.2541,
+      "cast_count": 0.223,
+      "crew_count": 0.3484,
+      "production_company_count": 0.2049
+    },
+    "runtime": {
+      "budget": 0.2277,
+      "budget_log": 0.2162,
+      "runtime": 1.0,
+      "release_month": 0.1604,
+      "release_year": -0.1618,
+      "genre_count": 0.0231,
+      "cast_count": 0.2918,
+      "crew_count": 0.1781,
+      "production_company_count": 0.0934
+    },
+    "release_month": {
+      "budget": 0.018,
+      "budget_log": 0.0221,
+      "runtime": 0.1604,
+      "release_month": 1.0,
+      "release_year": -0.0704,
+      "genre_count": -0.0207,
+      "cast_count": 0.0442,
+      "crew_count": 0.0204,
+      "production_company_count": -0.0292
+    },
+    "release_year": {
+      "budget": 0.267,
+      "budget_log": 0.3608,
+      "runtime": -0.1618,
+      "release_month": -0.0704,
+      "release_year": 1.0,
+      "genre_count": -0.0155,
+      "cast_count": 0.0251,
+      "crew_count": 0.1517,
+      "production_company_count": 0.2916
+    },
+    "genre_count": {
+      "budget": 0.2608,
+      "budget_log": 0.2541,
+      "runtime": 0.0231,
+      "release_month": -0.0207,
+      "release_year": -0.0155,
+      "genre_count": 1.0,
+      "cast_count": 0.0376,
+      "crew_count": 0.1119,
+      "production_company_count": 0.0277
+    },
+    "cast_count": {
+      "budget": 0.2609,
+      "budget_log": 0.223,
+      "runtime": 0.2918,
+      "release_month": 0.0442,
+      "release_year": 0.0251,
+      "genre_count": 0.0376,
+      "cast_count": 1.0,
+      "crew_count": 0.2857,
+      "production_company_count": 0.0898
+    },
+    "crew_count": {
+      "budget": 0.3848,
+      "budget_log": 0.3484,
+      "runtime": 0.1781,
+      "release_month": 0.0204,
+      "release_year": 0.1517,
+      "genre_count": 0.1119,
+      "cast_count": 0.2857,
+      "crew_count": 1.0,
+      "production_company_count": 0.2322
+    },
+    "production_company_count": {
+      "budget": 0.163,
+      "budget_log": 0.2049,
+      "runtime": 0.0934,
+      "release_month": -0.0292,
+      "release_year": 0.2916,
+      "genre_count": 0.0277,
+      "cast_count": 0.0898,
+      "crew_count": 0.2322,
+      "production_company_count": 1.0
+    }
+  },
+  "budget_revenue_pearson": 0.7046,
+  "budget_log_revenue_pearson": 0.6243,
+  "top_languages": [
+    {
+      "language": "en",
+      "count": 3086
+    },
+    {
+      "language": "fr",
+      "count": 25
+    },
+    {
+      "language": "es",
+      "count": 15
+    },
+    {
+      "language": "ja",
+      "count": 13
+    },
+    {
+      "language": "zh",
+      "count": 13
+    },
+    {
+      "language": "de",
+      "count": 9
+    },
+    {
+      "language": "hi",
+      "count": 7
+    },
+    {
+      "language": "ru",
+      "count": 6
+    }
+  ],
+  "top_countries": [
+    {
+      "country": "United States of America",
+      "count": 2238
+    },
+    {
+      "country": "United Kingdom",
+      "count": 250
+    },
+    {
+      "country": "Germany",
+      "count": 143
+    },
+    {
+      "country": "Canada",
+      "count": 129
+    },
+    {
+      "country": "France",
+      "count": 108
+    },
+    {
+      "country": "Australia",
+      "count": 61
+    },
+    {
+      "country": "Japan",
+      "count": 25
+    },
+    {
+      "country": "China",
+      "count": 24
+    }
+  ],
+  "charts": {
+    "class_distribution": "charts/eda_class_distribution.png",
+    "genre_performance": "charts/eda_genre_performance.png",
+    "budget_distribution": "charts/eda_budget_distribution.png",
+    "revenue_distribution": "charts/eda_revenue_distribution.png",
+    "budget_vs_revenue": "charts/eda_budget_vs_revenue.png",
+    "yearly_trend": "charts/eda_yearly_trend.png",
+    "correlation_matrix": "charts/eda_correlation_matrix.png"
+  }
+}
