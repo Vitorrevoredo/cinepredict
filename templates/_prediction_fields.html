@@ -1,0 +1,85 @@
+{% macro core_fields(profile, months) %}
+<div class="form-group">
+  <label for="budget">Orçamento de produção (USD)</label>
+  <input type="number" id="budget" name="budget" min="1000" max="1000000000" step="10000" placeholder="Ex.: 45000000" required>
+  <span class="field-hint">Entre US$ 1.000 e US$ 1.000.000.000</span>
+</div>
+
+<div class="form-group">
+  <label for="primary_genre">Gênero principal</label>
+  <select id="primary_genre" name="primary_genre" required>
+    <option value="">Selecione...</option>
+    {% for g in profile.genres %}
+      <option value="{{ g }}">{{ g }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="runtime">Duração (minutos)</label>
+  <input type="number" id="runtime" name="runtime" min="20" max="400" step="1" placeholder="Ex.: 118" required>
+</div>
+
+<div class="form-group">
+  <label for="original_language">Idioma original</label>
+  <select id="original_language" name="original_language" required>
+    <option value="">Selecione...</option>
+    {% for lang in profile.languages %}
+      <option value="{{ lang }}" {% if lang == 'en' %}selected{% endif %}>{{ lang }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="production_country">País de produção principal</label>
+  <select id="production_country" name="production_country" required>
+    <option value="">Selecione...</option>
+    {% for ctry in profile.countries %}
+      <option value="{{ ctry }}" {% if ctry == 'United States of America' %}selected{% endif %}>{{ ctry }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="release_month">Mês de lançamento</label>
+  <select id="release_month" name="release_month" required>
+    <option value="">Selecione...</option>
+    {% for m_num, m_name in months.items() %}
+      <option value="{{ m_num }}">{{ m_num }} — {{ m_name }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="form-group">
+  <label for="release_year">Ano de lançamento</label>
+  <input type="number" id="release_year" name="release_year" min="1915" max="2035" step="1" placeholder="Ex.: 2014" required>
+</div>
+{% endmacro %}
+
+{% macro optional_fields(profile) %}
+<div class="form-group full">
+  <details>
+    <summary class="optional-fields-summary">
+      Parâmetros pré-lançamento complementares (opcional — padrão nas medianas da base)
+    </summary>
+    <div class="form-grid optional-fields-grid">
+      <div class="form-group">
+        <label for="genre_count">Quantidade de gêneros</label>
+        <input type="number" id="genre_count" name="genre_count" min="1" max="10" value="{{ profile.defaults.genre_count }}">
+      </div>
+      <div class="form-group">
+        <label for="cast_count">Tamanho do elenco</label>
+        <input type="number" id="cast_count" name="cast_count" min="1" max="300" value="{{ profile.defaults.cast_count }}">
+      </div>
+      <div class="form-group">
+        <label for="crew_count">Tamanho da equipe técnica</label>
+        <input type="number" id="crew_count" name="crew_count" min="1" max="500" value="{{ profile.defaults.crew_count }}">
+      </div>
+      <div class="form-group">
+        <label for="production_company_count">Quantidade de produtoras</label>
+        <input type="number" id="production_company_count" name="production_company_count" min="1" max="30" value="{{ profile.defaults.production_company_count }}">
+      </div>
+    </div>
+  </details>
+</div>
+{% endmacro %}

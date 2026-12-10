@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Estudos de Bilheteria — CinePredict{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="kicker">Análise Exploratória e Comportamento Histórico</div>
+    <h1>Estudos de Bilheteria</h1>
+    <p>
+      Exploração dos {{ eda.audit.final_rows }} filmes válidos do TMDB 5000 após remoção de registros
+      com orçamento/receita zerados, simbólicos ou incompletos.
+    </p>
+  </div>
+</div>
+
+<section class="study-overview">
+  <div class="section-marker"><span>01</span> Recorte interativo</div>
+  <h2>Indicadores históricos reais</h2>
+  <div class="form-grid study-filters">
+    <div class="form-group">
+      <label for="studyGenre">Gênero principal</label>
+      <select id="studyGenre">
+        <option value="">Todos os gêneros</option>
+        {% for g in profile.genres %}
+          <option value="{{ g }}">{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="studyDecade">Década de lançamento</label>
+      <select id="studyDecade">
+        <option value="">Todas as décadas</option>
+        <option value="2010">2010–2019</option>
+        <option value="2000">2000–2009</option>
+        <option value="1990">1990–1999</option>
+        <option value="1980">1980–1989</option>
+        <option value="1970">1970–1979</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="studyStatus">Resultado comercial</label>
+      <select id="studyStatus">
+        <option value="">Todas as classes</option>
+        <option value="1">Sucesso comercial (ROI &ge; 2)</option>
+        <option value="0">Baixo retorno (ROI &lt; 2)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <button type="button" id="applyStudyFilterBtn" class="btn btn-primary">Atualizar recorte</button>
+    </div>
+  </div>
+
+  <div class="kpi-strip study-kpis" id="studyKpiStrip">
+    <div class="kpi-cell">
+      <div class="kpi-label">Filmes no recorte</div>
+      <div class="kpi-value" id="studyCount">{{ eda.audit.final_rows }}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Taxa de sucesso</div>
+      <div class="kpi-value" id="studySuccessRate">{{ eda.class_distribution['Sucesso comercial'].percentage }}%</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Orçamento mediano</div>
+      <div class="kpi-value" id="studyMedBudget">—</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Receita mediana / ROI</div>
+      <div class="kpi-value" id="studyMedRevenue">—</div>
+    </div>
+  </div>
+
+  <div id="studyTopMoviesWrap" class="table-wrap" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th>Filme de maior ROI no recorte</th>
+          <th>Ano</th>
+          <th>Gênero</th>
+          <th>Orçamento</th>
+          <th>Receita</th>
+          <th>ROI</th>
+        </tr>
+      </thead>
+      <tbody id="studyTopMoviesBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="study-charts" aria-label="Gráficos de estudos de bilheteria">
+  <div class="section-header editorial-heading">
+    <div>
+      <div class="kicker">02 / Distribuições e relações</div>
+      <h2>Bilheteria em perspectiva</h2>
+    </div>
+    <p>Seis recortes do conjunto TMDB 5000 após a auditoria de limpeza.</p>
+  </div>
+  <div class="study-chart-grid">
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=eda.charts.budget_vs_revenue) }}" alt="Relação entre Orçamento e Receita">
+    <figcaption class="figure-caption">
+      <strong>Orçamento vs. Receita:</strong> correlação linear de Pearson de
+      <strong>{{ eda.budget_revenue_pearson }}</strong> (e <strong>{{ eda.budget_log_revenue_pearson }}</strong> em escala logarítmica).
+      Produções acima da linha tracejada atingiram ROI &ge; 2,0x.
+    </figcaption>
+  </figure>
+
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=eda.charts.genre_performance) }}" alt="Desempenho por Gênero">
+    <figcaption class="figure-caption">
+      <strong>Desempenho por gênero:</strong> proporção de produções com ROI &ge; 2,0 nos dez gêneros principais
+      mais frequentes. Gêneros distintos apresentam taxas de retorno visivelmente diferentes.
+    </figcaption>
+  </figure>
+
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=eda.charts.budget_distribution) }}" alt="Distribuição de Orçamentos">
+    <figcaption class="figure-caption">
+      <strong>Distribuição de orçamentos:</strong> forte assimetria à direita justificando o uso de
+      transformação logarítmica (<code>budget_log</code>) e padronização no pré-processamento.
+    </figcaption>
+  </figure>
+
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=eda.charts.revenue_distribution) }}" alt="Distribuição de Receitas">
+    <figcaption class="figure-caption">
+      <strong>Distribuição de receitas brutas:</strong> concentração entre US$ 10M e US$ 100M, com
+      cauda longa de grandes bilheterias. Variável usada apenas para construir o alvo.
+    </figcaption>
+  </figure>
+
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=eda.charts.class_distribution) }}" alt="Distribuição das Classes">
+    <figcaption class="figure-caption">
+      <strong>Equilíbrio das classes:</strong>
+      {{ eda.class_distribution['Sucesso comercial'].count }} filmes de Sucesso comercial
+      ({{ eda.class_distribution['Sucesso comercial'].percentage }}%) e
+      {{ eda.class_distribution['Baixo retorno comercial'].count }} de Baixo retorno
+      ({{ eda.class_distribution['Baixo retorno comercial'].percentage }}%).
+    </figcaption>
+  </figure>
+
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=eda.charts.yearly_trend) }}" alt="Série Histórica Anual">
+    <figcaption class="figure-caption">
+      <strong>Evolução temporal (1980–2016):</strong> o volume de títulos catalogados cresce fortemente após 1995,
+      enquanto a taxa anual de sucesso comercial oscila em torno da média histórica.
+    </figcaption>
+  </figure>
+  </div>
+</section>
+
+<figure class="figure-box correlation-figure">
+  <div class="section-marker"><span>03</span> Matriz de correlação</div>
+  <img src="{{ url_for('serve_results', filename=eda.charts.correlation_matrix) }}" alt="Matriz de Correlação">
+  <figcaption class="figure-caption">
+    <strong>Matriz de correlação pré-lançamento:</strong> evidencia correlação positiva entre orçamento, tamanho
+    de equipe técnica (<code>crew_count</code>) e elenco (<code>cast_count</code>), além de colinearidade esperada entre
+    <code>budget</code> e <code>budget_log</code>.
+  </figcaption>
+</figure>
+
+<section class="study-audit">
+  <div class="section-header editorial-heading">
+    <div>
+      <div class="kicker">04 / Procedência dos dados</div>
+      <h2>Auditoria e estatísticas descritivas</h2>
+    </div>
+  </div>
+  <div class="grid-2 audit-columns">
+    <div class="editorial-card">
+      <h3>Registros Auditados e Removidos</h3>
+      <ul class="audit-list">
+        <li>Registros originais em <code>tmdb_5000_movies.csv</code>: <strong>{{ eda.audit.initial_movies_rows }}</strong></li>
+        <li>Orçamento igual a zero: <strong>{{ eda.audit.zero_budget_count }}</strong></li>
+        <li>Receita igual a zero: <strong>{{ eda.audit.zero_revenue_count }}</strong></li>
+        <li>Valores simbólicos (&lt; US$ {{ eda.audit.min_valid_budget_rule|int }}): <strong>{{ eda.audit.symbolic_low_values_removed }}</strong></li>
+        <li>Data de lançamento ou duração inválidas: <strong>{{ eda.audit.invalid_release_date_removed + eda.audit.invalid_runtime_removed }}</strong></li>
+        <li>Duplicidades de título + ano removidas: <strong>{{ eda.audit.duplicate_title_year_removed }}</strong></li>
+        <li><strong>Amostra final válida:</strong> {{ eda.audit.final_rows }} filmes</li>
+      </ul>
+    </div>
+    <div class="editorial-card">
+      <h3>Desempenho por Gênero (Top 8)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gênero</th>
+              <th>Qtd.</th>
+              <th>Sucesso (%)</th>
+              <th>ROI Mediano</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in eda.genre_performance[:8] %}
+              <tr>
+                <td>{{ row.genre }}</td>
+                <td>{{ row.count }}</td>
+                <td>{{ row.success_rate_pct }}%</td>
+                <td>{{ row.median_roi }}x</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Atributo</th>
+          <th>Média</th>
+          <th>Desvio Padrão</th>
+          <th>Mínimo</th>
+          <th>Mediana</th>
+          <th>Máximo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for key, st in eda.descriptive_stats.items() %}
+          <tr>
+            <td>{{ st.label }}</td>
+            <td>{{ "{:,.2f}".format(st.mean) }}</td>
+            <td>{{ "{:,.2f}".format(st.std) }}</td>
+            <td>{{ "{:,.2f}".format(st.min) }}</td>
+            <td>{{ "{:,.2f}".format(st.median) }}</td>
+            <td>{{ "{:,.2f}".format(st.max) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

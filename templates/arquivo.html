@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Arquivo Cinematográfico — CinePredict{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="kicker">Arquivo · Série TMDB 5000</div>
+    <h1>Arquivo Cinematográfico</h1>
+    <p>Consulta paginada dos {{ total_items }} filmes encontrados com os filtros atuais.</p>
+  </div>
+</div>
+
+<section class="archive-filter" aria-label="Filtros do arquivo">
+  <div class="section-marker"><span>01</span> Refinar consulta</div>
+  <form method="get" action="{{ url_for('arquivo') }}" class="form-grid archive-filter-grid">
+    <div class="form-group">
+      <label for="q">Título, direção ou elenco</label>
+      <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="Ex.: Inception, Nolan...">
+    </div>
+    <div class="form-group">
+      <label for="genre">Gênero</label>
+      <select id="genre" name="genre">
+        <option value="">Todos os gêneros</option>
+        {% for g in all_genres %}
+          <option value="{{ g }}" {% if filters.genre == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="year_from">Ano inicial</label>
+      <input type="number" id="year_from" name="year_from" min="{{ year_bounds.min }}" max="{{ year_bounds.max }}" value="{{ filters.year_from }}" placeholder="{{ year_bounds.min }}">
+    </div>
+    <div class="form-group">
+      <label for="year_to">Ano final</label>
+      <input type="number" id="year_to" name="year_to" min="{{ year_bounds.min }}" max="{{ year_bounds.max }}" value="{{ filters.year_to }}" placeholder="{{ year_bounds.max }}">
+    </div>
+    <div class="form-group">
+      <label for="status">Classificação histórica</label>
+      <select id="status" name="status">
+        <option value="">Todas</option>
+        <option value="1" {% if filters.status == '1' %}selected{% endif %}>Sucesso comercial (ROI &ge; 2)</option>
+        <option value="0" {% if filters.status == '0' %}selected{% endif %}>Baixo retorno (ROI &lt; 2)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="sort">Ordenação</label>
+      <select id="sort" name="sort">
+        <option value="revenue_desc" {% if filters.sort == 'revenue_desc' %}selected{% endif %}>Maior receita</option>
+        <option value="budget_desc" {% if filters.sort == 'budget_desc' %}selected{% endif %}>Maior orçamento</option>
+        <option value="roi_desc" {% if filters.sort == 'roi_desc' %}selected{% endif %}>Maior ROI simplificado</option>
+        <option value="year_desc" {% if filters.sort == 'year_desc' %}selected{% endif %}>Mais recentes</option>
+        <option value="title_asc" {% if filters.sort == 'title_asc' %}selected{% endif %}>Ordem alfabética</option>
+      </select>
+    </div>
+    <div class="form-group full filter-actions">
+      <button type="submit" class="btn btn-primary btn-sm">Filtrar arquivo</button>
+      <a href="{{ url_for('arquivo') }}" class="btn btn-secondary btn-sm">Limpar filtros</a>
+    </div>
+  </form>
+</section>
+
+{% if movies %}
+  <div class="archive-grid">
+    {% for movie in movies %}
+      <article class="film-plate">
+        <div>
+          <div class="film-plate-meta">
+            <span>{{ movie.release_year }} · {{ movie.primary_genre }}</span>
+            {% if movie.commercial_success == 1 %}
+              <span class="badge badge-success">Sucesso</span>
+            {% else %}
+              <span class="badge badge-low">Baixo retorno</span>
+            {% endif %}
+          </div>
+          <h3 class="film-title">{{ movie.title }}</h3>
+          <p class="film-credit">
+            <strong>Direção:</strong> {{ movie.director }} · {{ movie.runtime|int }} min
+          </p>
+          <p class="film-cast">
+            <strong>Elenco:</strong> {{ movie.top_cast }}
+          </p>
+        </div>
+
+        <div class="film-figures">
+          <div>
+            <span>Orçamento</span>
+            <strong>{{ movie.budget|usd }}</strong>
+          </div>
+          <div>
+            <span>Receita</span>
+            <strong>{{ movie.revenue|usd }}</strong>
+          </div>
+          <div>
+            <span>ROI</span>
+            <strong>{{ "%.2f"|format(movie.roi) }}x</strong>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="pagination">
+    <div>
+      Página <strong>{{ page }}</strong> de <strong>{{ total_pages }}</strong> ({{ total_items }} registros)
+    </div>
+    <div class="pagination-actions">
+      {% if page > 1 %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('arquivo', page=page-1, q=filters.q, genre=filters.genre, year_from=filters.year_from, year_to=filters.year_to, status=filters.status, sort=filters.sort) }}">Anterior</a>
+      {% endif %}
+      {% if page < total_pages %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('arquivo', page=page+1, q=filters.q, genre=filters.genre, year_from=filters.year_from, year_to=filters.year_to, status=filters.status, sort=filters.sort) }}">Próxima</a>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  <div class="alert-box">
+    Nenhum filme corresponde aos critérios informados. Tente ampliar o intervalo de anos ou limpar os filtros.
+  </div>
+{% endif %}
+{% endblock %}

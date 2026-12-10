@@ -1,0 +1,128 @@
+{
+  "genres": [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "Family",
+    "Fantasy",
+    "Foreign",
+    "History",
+    "Horror",
+    "Music",
+    "Mystery",
+    "Romance",
+    "Science Fiction",
+    "Sem gênero",
+    "Thriller",
+    "War",
+    "Western"
+  ],
+  "languages": [
+    "cn",
+    "da",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "hi",
+    "it",
+    "ja",
+    "ko",
+    "ru",
+    "zh"
+  ],
+  "countries": [
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Belgium",
+    "Brazil",
+    "Bulgaria",
+    "Canada",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "France",
+    "Germany",
+    "Hong Kong",
+    "India",
+    "Ireland",
+    "Italy",
+    "Japan",
+    "Mexico",
+    "Netherlands",
+    "New Zealand",
+    "Norway",
+    "Não informado",
+    "Russia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Switzerland",
+    "United Arab Emirates",
+    "United Kingdom",
+    "United States of America"
+  ],
+  "class_medians": {
+    "0": {
+      "label": "Baixo retorno comercial",
+      "median_budget": 28000000.0,
+      "median_runtime": 106.0,
+      "median_release_year": 2005,
+      "median_genre_count": 3,
+      "median_cast_count": 17,
+      "median_crew_count": 18,
+      "median_company_count": 3
+    },
+    "1": {
+      "label": "Sucesso comercial",
+      "median_budget": 25000000.0,
+      "median_runtime": 108.0,
+      "median_release_year": 2005,
+      "median_genre_count": 3,
+      "median_cast_count": 21,
+      "median_crew_count": 23,
+      "median_company_count": 3
+    }
+  },
+  "overall_quantiles": {
+    "budget": {
+      "min": 7000.0,
+      "q25": 11000000.0,
+      "median": 25000000.0,
+      "q75": 55000000.0,
+      "max": 380000000.0
+    },
+    "runtime": {
+      "min": 41.0,
+      "q25": 96.0,
+      "median": 107.0,
+      "q75": 121.0,
+      "max": 338.0
+    },
+    "release_year": {
+      "min": 1916.0,
+      "q25": 1998.0,
+      "median": 2005.0,
+      "q75": 2010.0,
+      "max": 2016.0
+    },
+    "genre_count": {
+      "min": 0.0,
+      "q25": 2.0,
+      "median": 3.0,
+      "q75": 3.0,
+      "max": 7.0
+    }
+  },
+  "defaults": {
+    "genre_count": 3,
+    "cast_count": 19,
+    "crew_count": 20,
+    "production_company_count": 3
+  }
+}

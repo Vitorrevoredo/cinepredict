@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% block title %}Sala de Pesquisa — CinePredict{% endblock %}
+
+{% block content %}
+<div class="section-header page-heading">
+  <div>
+    <div class="kicker">Sala de pesquisa · Avaliação científica</div>
+    <h1>Sala de Pesquisa</h1>
+    <p>
+      Comparação dos quatro algoritmos no mesmo conjunto de teste estratificado
+      ({{ metrics.split_info.test_size }} filmes, 20% da base, <code>random_state=42</code>).
+    </p>
+  </div>
+</div>
+
+<section class="research-selection">
+  <div class="section-marker"><span>01</span> Critério de seleção científica</div>
+  <h2>Modelo selecionado: {{ metrics.best_model.best_model_name }}</h2>
+  <p>
+    {{ metrics.best_model.selection_criteria }}
+    Resultado no conjunto de teste: <strong>F1-Macro = {{ "%.4f"|format(metrics.best_model.metrics.f1_macro) }}</strong>,
+    <strong>ROC-AUC = {{ "%.4f"|format(metrics.best_model.metrics.roc_auc) }}</strong>,
+    <strong>Acurácia = {{ "%.4f"|format(metrics.best_model.metrics.accuracy) }}</strong>
+    e diferença treino-teste de <strong>{{ "%.4f"|format(metrics.best_model.metrics.generalization_gap) }}</strong>.
+  </p>
+</section>
+
+<section class="research-metrics">
+  <div class="section-heading-inline">
+    <h2>Tabela comparativa no conjunto de teste</h2>
+    <span class="section-marker"><span>02</span> Métricas</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Modelo</th>
+          <th>Acurácia (Treino)</th>
+          <th>Acurácia (Teste)</th>
+          <th>Precisão Macro</th>
+          <th>Recall Macro</th>
+          <th>F1-Score Macro</th>
+          <th>ROC-AUC</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for key in ['knn', 'decision_tree', 'naive_bayes', 'svm'] %}
+          {% set m = metrics.models[key] %}
+          <tr>
+            <td>
+              <strong>{{ m.short_name }}</strong>
+              {% if key == metrics.best_model.best_model_key %}
+                <span class="selection-note">selecionado</span>
+              {% endif %}
+            </td>
+            <td>{{ "%.4f"|format(m.metrics.train_accuracy) }}</td>
+            <td>{{ "%.4f"|format(m.metrics.accuracy) }}</td>
+            <td>{{ "%.4f"|format(m.metrics.precision_macro) }}</td>
+            <td>{{ "%.4f"|format(m.metrics.recall_macro) }}</td>
+            <td><strong>{{ "%.4f"|format(m.metrics.f1_macro) }}</strong></td>
+            <td><strong>{{ "%.4f"|format(m.metrics.roc_auc) }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="field-hint metrics-note">
+    Optou-se por métricas <strong>macro</strong> (média simples entre <em>Baixo retorno</em> e <em>Sucesso comercial</em>)
+    junto do <strong>ROC-AUC</strong> para dar peso igual às duas classes e evitar que apenas a classe majoritária
+    mascare erros na classe minoritária.
+  </p>
+</section>
+
+<section class="research-figures" aria-label="Comparação de métricas e curvas ROC">
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=metrics.charts.model_comparison) }}" alt="Comparação de Métricas">
+    <figcaption class="figure-caption">
+      <strong>Comparação das métricas no teste:</strong> síntese visual de Acurácia, Precisão Macro, Recall Macro,
+      F1-Macro e ROC-AUC para os quatro modelos avaliados.
+    </figcaption>
+  </figure>
+
+  <figure class="figure-box">
+    <img src="{{ url_for('serve_results', filename=metrics.charts.roc_curves) }}" alt="Curvas ROC">
+    <figcaption class="figure-caption">
+      <strong>Curvas ROC (Teste):</strong> mede a capacidade de ordenação probabilística entre sucesso e baixo retorno
+      em todos os limiares de decisão possíveis.
+    </figcaption>
+  </figure>
+</section>
+
+<figure class="figure-box confusion-figure">
+  <div class="section-marker"><span>03</span> Avaliação por classe</div>
+  <img src="{{ url_for('serve_results', filename=metrics.charts.confusion_matrices_panel) }}" alt="Matrizes de Confusão">
+  <figcaption class="figure-caption">
+    <strong>Matrizes de confusão no conjunto de teste:</strong> detalhamento de Verdadeiros Negativos (TN),
+    Falsos Positivos (FP), Falsos Negativos (FN) e Verdadeiros Positivos (TP).
+  </figcaption>
+</figure>
+
+<hr class="section-rule">
+
+<section class="research-details">
+  <div class="section-header editorial-heading">
+    <div>
+      <div class="kicker">04 / Leitura dos métodos</div>
+      <h2>Algoritmos e experimentos</h2>
+    </div>
+  </div>
+
+  <div class="grid-2 research-detail-grid">
+    <article class="editorial-card">
+      <div class="kicker">Algoritmo 1</div>
+      <h3>KNN — K-Nearest Neighbors</h3>
+      <p>
+        Classifica um filme novo pela votação dos <strong>K</strong> filmes mais próximos no espaço de atributos.
+        Como o orçamento varia de milhares a centenas de milhões de dólares, a padronização com
+        <code>StandardScaler</code> é indispensável para que uma variável não domine a distância.
+      </p>
+      <div class="formula-box">
+        Euclidiana (p=2): d = &radic;&Sigma;(x&#7522; &minus; y&#7522;)&sup2;<br>
+        Manhattan (p=1): d = &Sigma;|x&#7522; &minus; y&#7522;|
+      </div>
+      <p>
+        <strong>Melhor configuração (CV no treino):</strong>
+        K = {{ metrics.models.knn.training_summary.best_params.k }},
+        {{ metrics.models.knn.training_summary.best_params.distance_label }}.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>K</th>
+              <th>Distância</th>
+              <th>Acurácia CV</th>
+              <th>F1-Macro CV</th>
+              <th>AUC CV</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in metrics.models.knn.training_summary.experiments %}
+              <tr>
+                <td>{{ exp.k }}</td>
+                <td>{{ exp.distance_label }}</td>
+                <td>{{ "%.4f"|format(exp.cv_accuracy_mean) }}</td>
+                <td>{{ "%.4f"|format(exp.cv_f1_macro_mean) }}</td>
+                <td>{{ "%.4f"|format(exp.cv_roc_auc_mean) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure">
+        <img src="{{ url_for('serve_results', filename=metrics.charts.knn_experiments) }}" alt="Experimentos KNN">
+      </figure>
+    </article>
+
+    <article class="editorial-card">
+      <div class="kicker">Algoritmo 2</div>
+      <h3>Árvore de Decisão (<code>criterion='entropy'</code>)</h3>
+      <p>
+        Constrói regras hierárquicas a partir do <strong>nó raiz</strong>, passando por <strong>nós internos</strong> e
+        <strong>ramos</strong> até as <strong>folhas</strong>. Em cada divisão, escolhe o atributo com maior
+        <strong>Ganho de Informação</strong> medido pela redução de <strong>Entropia</strong>.
+      </p>
+      <div class="formula-box">
+        H(S) = &minus;&Sigma; p(i) &times; log&#8322;(p(i))<br>
+        Gain(S, A) = H(S) &minus; H(S | A)
+      </div>
+      <p>
+        <strong>Configuração final (CV no treino):</strong>
+        <code>max_depth={{ metrics.models.decision_tree.training_summary.best_params.max_depth_label }}</code>,
+        <code>ccp_alpha={{ metrics.models.decision_tree.training_summary.best_params.ccp_alpha }}</code>
+        (profundidade efetiva: {{ metrics.models.decision_tree.training_summary.actual_tree_depth }},
+        folhas: {{ metrics.models.decision_tree.training_summary.n_leaves }}).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>max_depth</th>
+              <th>Treino (CV)</th>
+              <th>Validação (CV)</th>
+              <th>Gap</th>
+              <th>F1-Macro CV</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in metrics.models.decision_tree.training_summary.experiments %}
+              <tr>
+                <td>{{ exp.max_depth }}</td>
+                <td>{{ "%.4f"|format(exp.train_accuracy_mean) }}</td>
+                <td>{{ "%.4f"|format(exp.cv_accuracy_mean) }}</td>
+                <td>{{ "%.4f"|format(exp.train_val_gap) }}</td>
+                <td>{{ "%.4f"|format(exp.cv_f1_macro_mean) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <figure class="detail-figure">
+        <img src="{{ url_for('serve_results', filename=metrics.charts.decision_tree_depths) }}" alt="Profundidades Árvore de Decisão">
+      </figure>
+    </article>
+  </div>
+
+  <figure class="figure-box tree-figure">
+    <img src="{{ url_for('serve_results', filename=metrics.models.decision_tree.training_summary.tree_chart) }}" alt="Árvore de Decisão Treinada">
+    <figcaption class="figure-caption">
+      <strong>Visualização real da Árvore de Decisão treinada:</strong> os atributos mais próximos da raiz concentram
+      maior ganho de informação. Principais atributos por importância:
+      {% for feat in metrics.models.decision_tree.training_summary.feature_importances[:5] %}
+        <strong>{{ feat.feature }}</strong> ({{ "%.3f"|format(feat.importance) }}){% if not loop.last %}, {% endif %}
+      {% endfor %}.
+    </figcaption>
+  </figure>
+
+  <div class="grid-2 research-detail-grid">
+    <article class="editorial-card">
+      <div class="kicker">Algoritmo 3</div>
+      <h3>Naive Bayes (<code>GaussianNB</code>)</h3>
+      <p>
+        Baseado no <strong>Teorema de Bayes</strong>, calcula a <em>probabilidade posterior</em> combinando a
+        <em>probabilidade a priori</em> de cada classe com a <em>verossimilhança condicional</em> dos atributos
+        modelados por distribuição Gaussiana (adequada às variáveis numéricas contínuas da base).
+      </p>
+      <div class="formula-box">
+        P(A | B) = [ P(B | A) &times; P(A) ] / P(B)
+      </div>
+      <p>
+        É chamado de <strong>ingênuo (naive)</strong> por assumir <em>independência condicional</em> entre todos os
+        atributos dada a classe — suposição violada na prática entre orçamento, duração e equipe, mas que ainda
+        produz classificações rápidas e úteis como baseline probabilístico.
+      </p>
+      <p class="field-hint">
+        Priors aprendidas no treino: Sucesso = {{ "%.1f"|format(metrics.models.naive_bayes.training_summary.class_priors['Sucesso comercial'] * 100) }}% |
+        Baixo retorno = {{ "%.1f"|format(metrics.models.naive_bayes.training_summary.class_priors['Baixo retorno comercial'] * 100) }}%.
+      </p>
+    </article>
+
+    <article class="editorial-card">
+      <div class="kicker">Algoritmo Adicional (Ponto Extra)</div>
+      <h3>SVM — Support Vector Machine (Kernel RBF)</h3>
+      <p>
+        Implementado como algoritmo adicional para comparação científica. O SVM busca o <strong>hiperplano</strong>
+        que maximiza a <strong>margem de separação</strong> entre as classes, apoiado apenas nos
+        <strong>vetores de suporte</strong> (pontos mais próximos da fronteira).
+      </p>
+      <p>
+        O <strong>Kernel RBF</strong> projeta os atributos para um espaço não linear de maior dimensão.
+        O parâmetro <strong>C</strong> controla a penalidade a erros na margem e <strong>gamma</strong> define o
+        alcance de influência de cada exemplo. Para gerar curvas ROC e probabilidades na interface, ativou-se
+        <code>probability=True</code> (calibração de Platt interna no treino).
+      </p>
+      <p>
+        <strong>Baseline (C=1, gamma='scale'):</strong> F1-Macro CV =
+        {{ "%.4f"|format(metrics.models.svm.training_summary.baseline_cv.cv_f1_macro_mean) }} |
+        <strong>Ajuste no treino:</strong> C = {{ metrics.models.svm.training_summary.best_params.C }},
+        gamma = {{ metrics.models.svm.training_summary.best_params.gamma }}
+        (F1-Macro CV = {{ "%.4f"|format(metrics.models.svm.training_summary.cv_f1_macro_mean) }},
+        vetores de suporte: {{ metrics.models.svm.training_summary.total_support_vectors }}).
+      </p>
+    </article>
+  </div>
+</section>
+
+<section class="research-report">
+  <div class="section-marker"><span>05</span> Relatório por classe</div>
+  <h2>Relatório por Classe e Limitações dos Experimentos</h2>
+  <div class="table-wrap report-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Modelo</th>
+          <th>Classe</th>
+          <th>Precisão</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>Suporte (Teste)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for key in ['knn', 'decision_tree', 'naive_bayes', 'svm'] %}
+          {% set m = metrics.models[key] %}
+          {% for cls_name, rpt in m.classification_report.items() %}
+            <tr>
+              <td>{{ m.short_name }}</td>
+              <td>{{ cls_name }}</td>
+              <td>{{ "%.4f"|format(rpt.precision) }}</td>
+              <td>{{ "%.4f"|format(rpt.recall) }}</td>
+              <td>{{ "%.4f"|format(rpt.f1_score) }}</td>
+              <td>{{ rpt.support }}</td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="research-limitations">
+    <strong>Limitações identificadas:</strong> prever sucesso de bilheteria apenas com metadados pré-lançamento
+    possui teto preditivo natural, pois fatores decisivos (qualidade do roteiro, campanha de marketing,
+    concorrência na semana de estreia, recepção da crítica e boca a boca) ocorrem ou são revelados próximo/após
+    o lançamento. Além disso, os valores financeiros do TMDB não estão ajustados pela inflação entre décadas
+    e o critério ROI &ge; 2,0 é uma simplificação bruta de retorno comercial.
+  </p>
+</section>
+{% endblock %}

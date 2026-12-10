@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "_prediction_fields.html" import core_fields, optional_fields %}
+{% block title %}Laboratório de Previsões — CinePredict{% endblock %}
+
+{% block content %}
+<div class="section-header page-heading">
+  <div>
+    <div class="kicker">Laboratório · Inferência pré-lançamento</div>
+    <h1>Laboratório de Previsões</h1>
+    <p>
+      Informe características disponíveis antes da estreia para obter classificações reais dos quatro
+      modelos treinados e comparar cenários de produção.
+    </p>
+  </div>
+</div>
+
+<section class="lab-examples">
+  <div class="section-marker"><span>01</span> Ensaios com registros reais</div>
+  <p class="lab-examples-note">
+    Carregue um filme histórico do TMDB 5000 no formulário (para teste comparativo) e observe o resultado
+    previsto pelos modelos em relação ao desempenho real observado:
+  </p>
+  <div class="example-list">
+    {% for ex in examples %}
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm example-btn"
+        data-example='{{ ex | tojson }}'
+      >
+        {{ ex.title }} ({{ ex.release_year }}) — {{ ex.actual_label }} (ROI {{ ex.roi }}x)
+      </button>
+    {% endfor %}
+  </div>
+  <div id="exampleBanner" class="alert-box example-banner" style="display:none;"></div>
+</section>
+
+<div class="grid-2 laboratory-layout">
+  <section class="lab-entry">
+    <div class="section-marker"><span>02</span> Entrada dos dados</div>
+    <h2>Ficha técnica do filme</h2>
+    <p class="field-hint lab-entry-note">
+      Nenhum dado posterior ao lançamento (receita, votos ou popularidade) é utilizado.
+    </p>
+
+    <div id="formErrors" class="alert-box error form-error" style="display:none;"></div>
+
+    <form id="predictForm" novalidate>
+      <div class="form-grid">
+        <div class="form-section-label full"><span>01</span> Produção e lançamento</div>
+        {{ core_fields(profile, months) }}
+
+        <div class="form-section-label full"><span>02</span> Execução da análise</div>
+        <div class="form-group">
+          <label for="model_select">Algoritmo</label>
+          <select id="model_select" name="model">
+            <option value="compare" selected>Comparar os 4 algoritmos</option>
+            <option value="knn">KNN (K-Nearest Neighbors)</option>
+            <option value="decision_tree">Árvore de Decisão</option>
+            <option value="naive_bayes">Naive Bayes (GaussianNB)</option>
+            <option value="svm">SVM — Kernel RBF (Extra)</option>
+          </select>
+        </div>
+
+        {{ optional_fields(profile) }}
+
+        <div class="form-group full lab-form-actions">
+          <button type="submit" class="btn btn-primary" id="submitPredictBtn">Classificar filme</button>
+          <button type="button" class="btn btn-secondary" id="clearFormBtn">Limpar campos</button>
+          <button type="button" class="btn btn-secondary" id="pinScenarioBtn" disabled>Fixar resultado como Cenário A</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="lab-results" aria-live="polite">
+    <div class="section-marker"><span>03</span> Resultados comparados</div>
+    <div id="predictionPlaceholder" class="editorial-card result-placeholder">
+      <div class="kicker">Aguardando Parâmetros</div>
+      <h3>Resultado da Análise</h3>
+      <p class="result-placeholder-copy">
+        Preencha a ficha técnica ao lado ou selecione um exemplo histórico real para executar a
+        classificação no backend Flask utilizando os pipelines treinados.
+      </p>
+      <p class="field-hint">
+        Referência de desempenho: o melhor modelo na avaliação de teste foi
+        <strong>{{ best_model.best_model_name }}</strong>
+        (F1-Macro {{ "%.3f"|format(best_model.metrics.f1_macro) }}, ROC-AUC {{ "%.3f"|format(best_model.metrics.roc_auc) }}).
+      </p>
+    </div>
+
+    <div id="predictionOutput" class="prediction-output" style="display:none;">
+      <div id="consensusBox" class="alert-box"></div>
+      <div id="predictionCards" class="grid-2 model-results-grid"></div>
+
+      <div class="profile-comparison" id="profileComparisonCard">
+        <div class="kicker">Perfil de Produção</div>
+        <h3>Comparação com Padrões Observados na Base</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Atributo</th>
+                <th>Valor informado</th>
+                <th>Referência histórica</th>
+                <th>Enquadramento</th>
+              </tr>
+            </thead>
+            <tbody id="profileTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="scenario-comparison" style="display:none;" id="scenarioComparisonCard">
+        <div class="kicker">Comparação de Cenários</div>
+        <div class="scenario-heading">
+          <h3>Cenário A (Base) vs. Cenário B (Atual)</h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="clearScenarioBtn">Limpar Cenário A</button>
+        </div>
+        <p id="scenarioDiffNote" class="field-hint scenario-note"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Algoritmo</th>
+                <th>Cenário A</th>
+                <th>Cenário B</th>
+                <th>Variação na prob. de sucesso</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
